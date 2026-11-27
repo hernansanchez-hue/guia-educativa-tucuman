@@ -5,7 +5,8 @@ export const CONSENT_EVENT = 'get:analytics-consent';
 export const SUBMISSION_EVENT = 'get:confirmed-submission';
 export const RECEIPTS_KEY = 'get.analytics-receipts.v1';
 export const CONSENT_MAX_AGE = 180 * 24 * 60 * 60 * 1000;
-const RESERVED = new Set(['instituciones','carreras','eventos','servicios','nosotros','contacto','cursos-docentes','privacidad','orientacion-vocacional','ciudades']);
+import {isTradeDemoPath} from '../oficios/catalog.mjs';
+const RESERVED = new Set(['instituciones','carreras','eventos','servicios','nosotros','contacto','cursos-docentes','privacidad','orientacion-vocacional','ciudades','oficios']);
 const privatePath = path => /^\/(?:admin|administrador|api|_next)(?:\/|$)/i.test(path);
 const submissions = new Set();
 let memoryConsent = null;
@@ -35,7 +36,7 @@ export function storeAnalyticsConsent(status, target = window) {
 export function publicPath(value, paths) {
   if (typeof value !== 'string') return null;
   const path = value.split(/[?#]/, 1)[0].replace(/\/+$/, '') || '/';
-  if (privatePath(path) || !paths.has(path)) return null;
+  if (privatePath(path) || isTradeDemoPath(path) || !paths.has(path)) return null;
   return path;
 }
 

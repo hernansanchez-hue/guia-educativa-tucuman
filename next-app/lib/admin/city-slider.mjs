@@ -1,5 +1,5 @@
 import {isSafeContentLink} from './content-document.mjs';
-import {isPremiumCareer} from '../catalog/commercial-policy.mjs';
+import {institutionProfileTier,isPremiumInstitution} from '../catalog/commercial-policy.mjs';
 import {publicCareerHref} from '../catalog/public-career-href.mjs';
 
 function safePublicLink(value){
@@ -7,9 +7,16 @@ function safePublicLink(value){
  try{return !/^\/(?:administrador|admin|api)(?:\/|$)/i.test(new URL(decodeURIComponent(value),'https://get.local').pathname);}catch{return false;}
 }
 
-/** Same five offers and order used by the approved city renderer. No persistence here. */
+// Preserve the approved city carousel. A slide is not a featured career card:
+ // publicCareerHref checks that separate benefit on the territorial profile.
+function automaticSlideEligible(career,institution,city) {
+  return institutionProfileTier(institution)==='paid' && career.visible!==false &&
+    career.featured!==false && career.premium!==false &&
+    (career.featured===true || career.premium===true || isPremiumInstitution(institution) ||
+     (institution.featured!==false && (city.editorialPartnerIds ?? city.featuredInstitutionIds)?.includes(institution.id)));
+}
 export function automaticCitySlides(city) {
-  return (city.institutions||[]).flatMap(institution=>(institution.careers||[]).filter(career=>isPremiumCareer(career,institution,city)).map(career=>({
+  return (city.institutions||[]).flatMap(institution=>(institution.careers||[]).filter(career=>automaticSlideEligible(career,institution,city)).map(career=>({
     ...career,
     id:`${institution.id}-${career.id}`,
     institutionId:institution.id,

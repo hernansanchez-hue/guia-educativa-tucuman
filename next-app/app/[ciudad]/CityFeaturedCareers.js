@@ -48,12 +48,13 @@ export default function CityFeaturedCareers({city,onOpenCareer,onOpenInstitution
  const description=Array.isArray(city.slides)?slide.description:city.heroDescription||slide.description;
  const image=Array.isArray(city.slides)?slide.image:city.heroImage||slide.image;
  const logo=logoFor(city,slide);
+ const hasFeaturedCard=city.institutions?.find(i=>i.id===slide.institutionId)?.careers?.some(c=>c.id===slide.careerId && c.hasFeaturedCard===true);
  return <section className={"hero wrap"+(changing?" is-changing":"")} data-banner-kind="commercial" aria-labelledby="featuredCareersTitle" ref={ref}
   onPointerEnter={e=>{if(e.pointerType==="mouse")setHover(true);}} onPointerLeave={()=>setHover(false)}
   onFocusCapture={()=>setFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false);}}
   onTouchStart={e=>{touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY};}}
   onTouchEnd={e=>{if(!touch.current)return;const dx=e.changedTouches[0].clientX-touch.current.x,dy=e.changedTouches[0].clientY-touch.current.y;if(total>1&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))select(index+(dx<0?1:-1));touch.current=null;}}>
-  <div className="hero-copy"><div className="eyebrow gold">ENCONTRÁ TU PRÓXIMO DESAFÍO</div><div className="sponsored"><span/>Carrera destacada</div><h2 id="featuredCareersTitle">{title}</h2><p>{description}</p>
+  <div className="hero-copy"><div className="eyebrow gold">ENCONTRÁ TU PRÓXIMO DESAFÍO</div><div className="sponsored"><span/>{hasFeaturedCard?"Carrera destacada":"Selección editorial"}</div><h2 id="featuredCareersTitle">{title}</h2><p>{description}</p>
    <div className="hero-institution"><span className="school-icon"><Icon name="school"/></span><div><small>ESTUDIÁ EN</small><strong>{slide.institution.name}</strong></div></div>
    <button className="gold-button" onClick={()=>onOpenCareer?.(slide.route)}>{Array.isArray(city.slides)&&slide.ctaLabel?slide.ctaLabel:'Conocer la carrera'} <Icon/></button>
    {total>1&&<div className="slider-controls"><div className="slides" aria-label="Elegir carrera">{slides.map((s,i)=><button key={s.id} className={s===slide?"selected":""} aria-label={"Mostrar "+s.name} aria-pressed={s===slide} onClick={()=>select(i)}/>)}</div><div className="arrows"><button aria-label={paused?"Reanudar carrusel":"Pausar carrusel"} aria-pressed={paused} onClick={()=>setPaused(!paused)}><Icon name={paused?"play":"pause"}/></button><span aria-live="off">{String(slides.indexOf(slide)+1).padStart(2,"0")} / {String(total).padStart(2,"0")}</span><button aria-label="Carrera anterior" onClick={()=>select(index-1)}><Icon name="previous"/></button><button aria-label="Siguiente carrera" onClick={()=>select(index+1)}><Icon name="next"/></button></div></div>}

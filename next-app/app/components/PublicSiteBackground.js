@@ -40,7 +40,7 @@ export default function PublicSiteBackground({ children, previewPath }) {
   }
 
   // The eight approved templates own a single interactive network canvas.
-  if (/^\/(?:instituciones|carreras|eventos)(?:\/|$)/.test(pathname) || pathname === "/contacto" || pathname === "/privacidad" || pathname === "/servicios/redes-sociales") {
+  if (/^\/(?:instituciones|carreras|oficios|eventos)(?:\/|$)/.test(pathname) || pathname === "/contacto" || pathname === "/privacidad" || pathname === "/servicios/redes-sociales") {
     return <div {...attributes}>{children}</div>;
   }
 

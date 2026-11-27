@@ -8,15 +8,18 @@ import {usePublicEditorial} from "../components/PublicEditorialContext";
 import {showCityOrientation} from "../../lib/catalog/city-template.mjs";
 import {DesignIcon} from "../components/ApprovedHomeUI";
 
+import {venuePhoto} from "../../lib/catalog/venue-photo.mjs";
+
 const reference="/assets/approved-home/city-reference/";
 const institutionHref=(city,institution)=>`/${city.slug}/${institution.slug}`;
 export function InstitutionCard({city,institution}) {
   const careers=institution.careers??[];
   const modalities=[...new Set(careers.map(career=>career.modality).filter(Boolean))];
+  const photo=venuePhoto(institution.id);
   const fallback=reference+(institution.slug?.includes("siglo-21")?"campus.jpg":"institute.jpg");
   return <article className="school-card">
     <div className="school-photo">
-      <CityEditorialImage src={institution.image} fallbackSrc={fallback} illustrativeLabel alt={institution.image&&!institution.image.includes("unsplash.com")?institution.name:"Imagen ilustrativa de educación; no corresponde a la fachada de la sede"} width={1200} height={800} sizes="(max-width: 619px) 114px, (max-width: 900px) 45vw, 380px" loading="lazy"/>
+      <CityEditorialImage src={photo?.src||institution.image} fallbackSrc={fallback} illustrativeLabel alt={photo?.alt||institution.name} width={photo?.width||1200} height={photo?.height||800} sizes="(max-width: 619px) 114px, (max-width: 900px) 45vw, 380px" loading="lazy"/>
       <span className="featured-label">DESTACADA</span>
     </div>
     <div className="school-body">
@@ -49,8 +52,7 @@ export default function CityInstitutionSections({city,institutions=[],searching=
   const footer=usePublicEditorial("footer");
   const featured=Array.from(new Map((city.featuredInstitutions??[]).filter(Boolean).map(institution=>[institution.id,institution])).values());
   const visibleFeatured=expanded?featured:featured.slice(0,6);
-  const visibleIds=new Set(visibleFeatured.map(institution=>institution.id));
-  const directory=searching?institutions:institutions.filter(institution=>!visibleIds.has(institution.id));
+  const directory=institutions;
   const whatsapp=footer?.whatsappHref||"https://wa.me/5493865751273";
   const inquiryHref=message=>{const url=new URL(whatsapp);url.searchParams.set("text",message);return url.href;};
   const orientationHref=inquiryHref(`Hola GET, quisiera participar de Orientación Vocacional en ${city.name}.`);
@@ -80,11 +82,11 @@ export default function CityInstitutionSections({city,institutions=[],searching=
       <div className="section-top"><div><div className="eyebrow">CONOCÉ DÓNDE PODÉS ESTUDIAR</div><h2 id="featuredInstitutionsTitle">{city.featuredInstitutionsTitle||"Instituciones destacadas"}<span className="gold-dot">.</span></h2></div><a href="#directorio">Ver todas las instituciones <DesignIcon name="arrow"/></a></div>
       <div className="featured-grid" id="featuredGrid">{visibleFeatured.map(institution=><InstitutionCard key={institution.id} city={city} institution={institution}/>)}</div>
       {featured.length>6?<div className="featured-more"><button type="button" onClick={()=>setExpanded(value=>!value)} aria-expanded={expanded} aria-controls="featuredGrid">{expanded?"Ver menos instituciones destacadas":"Ver más instituciones destacadas"} <DesignIcon name="chevron"/></button></div>:null}
-    </section>:<span id="instituciones"/>}
+    </section>:null}
     <section className="directory wrap" id="directorio" aria-labelledby="allInstitutionsTitle">
-      <div className="section-top"><div><div className="eyebrow">SEGUÍ EXPLORANDO</div><h2 id="allInstitutionsTitle">{searching?"Resultados de instituciones":`Más instituciones en ${city.name}`}<span className="gold-dot">.</span></h2></div></div>
+      <div className="section-top" id={featured.length?undefined:"instituciones"}><div><div className="eyebrow">SEGUÍ EXPLORANDO</div><h2 id="allInstitutionsTitle">{searching?"Resultados de instituciones":`Todas las instituciones en ${city.name}`}<span className="gold-dot">.</span></h2></div></div>
       <div className="directory-grid" id="directoryGrid">{directory.map(institution=><DirectoryEntry key={institution.id} city={city} institution={institution}/>)}</div>
-      {directory.length===0?<p className="directory-empty">{searching?"No encontramos instituciones con esa búsqueda.":featured.length?"Todas las instituciones disponibles en esta ciudad están presentadas arriba.":"Todavía no hay instituciones publicadas en esta ciudad."}</p>:null}
+      {directory.length===0?<p className="directory-empty">{searching?"No encontramos instituciones con esa búsqueda.":"Todavía no hay instituciones publicadas en esta ciudad."}</p>:null}
       <div className="directory-foot"><span>¿No encontraste lo que buscabas?</span><button type="button" onClick={onHelp}>Te ayudamos a encontrar opciones <DesignIcon name="arrow"/></button></div>
     </section>
     {city.commercialVisible!==false?<section className="partner wrap" aria-labelledby="cityCommercialTitle">

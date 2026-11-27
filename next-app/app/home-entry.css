@@ -663,6 +663,8 @@
 .get-home-approved .shortcuts>div{gap:4px 14px}
 .get-home-approved .mobile-explore{font-size:11px;margin-top:11px}
 }
+.get-home-approved .platform-access{display:flex;flex-wrap:wrap;gap:4px 24px;padding-block:12px;font-size:13px;font-weight:600}
+.get-home-approved .platform-access a{padding-block:8px;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:360px){.get-home-approved .shortcuts a{font-size:9px}
 .get-home-approved .shortcuts>div{gap:4px 11px}
 }

@@ -8,9 +8,11 @@ import PublicFooter from '../PublicFooter';
 import {usePublicEditorial} from '../PublicEditorialContext';
 import {DesignDialog} from '../ApprovedHomeUI';
 import './shared.css';
+import WhatsAppIcon from '../WhatsAppIcon';
 import {icons} from './reference-fragments';
 
 export function Icon({name='arrow-up'}) {
+ if(name==='whatsapp')return <i><WhatsAppIcon/></i>;
  const aliases={'arrow-up':'arrow','arrow-down':'chevron','arrow-left':'previous','arrow-right':'next',building:'school',graduation:'cap',people:'school',compass:'spark',message:'book',calendar:'school',clock:'pause',monitor:'school',info:'spark',plus:'spark',close:'spark',menu:'book',eye:'search',route:'arrow',social:'spark',tools:'school',target:'spark',mic:'book',mail:'book',link:'arrow',sliders:'pause',check:'chevron',lock:'school',scales:'school',share:'arrow',copy:'book'};
  return <i><svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{__html:icons[name]||icons[aliases[name]]||icons['arrow-up']}}/></i>;
 }
@@ -25,7 +27,7 @@ export function DesignShell({kind,city,children,paid=false}){
   <NetworkBackground className="design-network" paused={paused}/><Link className="skip" href="#contenido">Ir al contenido</Link>
   <header className="header" id="inicio"><Link className="brand" href={city?`/${city.slug}`:'/'} aria-label="GET — Inicio"><PublicImage src={nav.logo||footer.logo} alt="Guía Educativa Tucumán" width={142} height={54} sizes="142px" priority/></Link>
    <nav id="approved-nav" aria-label="Navegación principal" className={open?'open':''}>{nav.items.filter(x=>x.visible!==false).map(item=><Link key={item.id} href={item.contextual&&city?`/${city.slug}`:item.href} className={pathname===item.href||(item.href==='/instituciones'&&city)?'active':undefined} aria-current={pathname===item.href?'page':undefined} onClick={()=>setOpen(false)}>{item.label}</Link>)}</nav>
-   <div className="header-end">{city?<Link className="city-choice" href={`/${city.slug}`}><Icon name="pin"/>{city.name}</Link>:null}<Link className="button navy" href={nav.courseHref}>{nav.courseLabel}<Icon/></Link></div>
+   <div className="header-end">{city?<Link className="city-choice" href={`/${city.slug}`}><Icon name="pin"/>{city.name}</Link>:null}<Link className="button gold" href={nav.courseHref}>{nav.courseLabel}<Icon/></Link></div>
    <button className="menu-toggle icon-button" aria-label={open?'Cerrar menú':'Abrir menú'} aria-expanded={open} aria-controls="approved-nav" onClick={()=>setOpen(!open)}><Icon name="menu"/></button>
   </header>
   <div id="contenido">{children}</div>

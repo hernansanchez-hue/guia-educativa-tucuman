@@ -9,7 +9,7 @@ import PublicFooter from "../../components/PublicFooter";
 import PublicFloatingHeader from "../../components/PublicFloatingHeader";
 import { savePublicLead, submitPublicInquiry } from "../../../lib/public-leads";
 import { heroStyle } from "../../../lib/admin/hero-style.mjs";
-import {isPremiumCareer} from '../../../lib/catalog/commercial-policy.mjs';
+import {selectedProfileCareers} from '../../../lib/catalog/profile-presentation.mjs';
 
 function CareerMetaIcon({ type }) {
   if (type === "duration") {
@@ -124,7 +124,7 @@ export default function InstitutionPageClient({ city, institution }) {
   const primaryCareers = institution.careers.slice(0, initialCareerCount);
   const remainingCareers = institution.careers.slice(initialCareerCount);
   const hasMoreCareers = remainingCareers.length > 0;
-  const featuredCareers=institution.careers.filter(c=>isPremiumCareer(c,institution));
+  const featuredCareers=selectedProfileCareers(institution);
   const whatsappDigits = (institution.whatsapp || "").replace(/\D/g, "");
   const whatsappNumber = whatsappDigits.startsWith("54")
     ? whatsappDigits

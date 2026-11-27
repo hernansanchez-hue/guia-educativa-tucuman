@@ -31,8 +31,7 @@
           "canonicalDataNotice": "inconsistencia canónica conservada temporalmente para mantener fidelidad visual",
           "featuredInstitutionIds": [
             "universidad-siglo-21-concepcion",
-            "instituto-santa-barbara-concepcion",
-            "instituto-del-sur-monteros"
+            "instituto-santa-barbara-concepcion"
           ],
           "department": "Chicligasta",
           "departmentId": "90021"
@@ -63,9 +62,9 @@
             "pdf-sede-900249900",
             "pdf-sede-900210300"
           ],
-          "featuredInstitutionIds": [
+          "featuredInstitutionIds": [],
+          "editorialPartnerIds": [
             "universidad-siglo-21-monteros",
-            "instituto-santa-barbara-concepcion",
             "instituto-del-sur-monteros"
           ],
           "department": "Monteros",
@@ -92,10 +91,10 @@
             "pdf-sede-900034000"
           ],
           "canonicalDataNotice": "slider/fallback canónico preservado: incluye Instituto del Sur de Monteros",
-          "featuredInstitutionIds": [
+          "featuredInstitutionIds": [],
+          "editorialPartnerIds": [
             "universidad-siglo-21-aguilares",
-            "instituto-santa-barbara-aguilares",
-            "instituto-del-sur-monteros"
+            "instituto-santa-barbara-aguilares"
           ],
           "department": "Río Chico",
           "departmentId": "90077"

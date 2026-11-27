@@ -10,6 +10,7 @@ import { validateDraftPayload, isValidSlug, isSafeContentLink } from "./content-
 import {validateCitySlides} from './city-slider.mjs';
 import {isPremiumInstitution} from '../catalog/commercial-policy.mjs';
 import {institutionDesignPage} from '../catalog/institution-design.mjs';
+import {hasFeaturedCareerProfile} from '../catalog/profile-presentation.mjs';
 import {publicCareerHref} from '../catalog/public-career-href.mjs';
 import {homeContentFromEntries,validateHomePayload} from './home-editorial.mjs';
 import {trainingSummary,EXTENDED_TYPES,EXTENDED_KINDS,extendedPageForEntry,extendedRelatedRoutes,extendedRouteMap,validateExtendedPayload} from './extended-editorial.mjs';
@@ -86,9 +87,18 @@ export function cityPageFromCatalog(catalog, slug) {
     // Reuse the actual profile projection, including territorial offering IDs.
     // Editorial carousel placement must never grant an individual paid profile.
     const profile = institutionDesignPage(catalog, {institution: composeInstitution(catalog, i.id)}).institution;
-    return {...summary, careers: summary.careers.map(career => ({...career, publicHref: publicCareerHref(c, profile, career)}))};
+    return {...summary, careers: summary.careers.map(career => ({...career, hasFeaturedCard:hasFeaturedCareerProfile(profile,career), publicHref: publicCareerHref(c, profile, career)}))};
   });
-  return { ...c, institutions: rows, featuredInstitutions: Array.isArray(c.controlPlacements) ? c.controlPlacements.filter(p=>p.active).flatMap(p=>{const i=rows.find(r=>r.id===p.id);return i?[{...i,...(p.displayName?.trim()?{name:p.displayName.trim()}:{}),...(p.image?{image:p.image}:{}),...(p.description?{description:p.description}:{})}]:[];}) : rows.filter(i => isPremiumInstitution(i,c)&&((c.featuredInstitutionIds || []).includes(i.id)||i.featured===true)) };
+  // The published city selection replaces the versioned default (even when empty).
+  // A venue flag, partner placement or Premium plan alone cannot create a card.
+  const placements = c.controlPlacements ?? (c.featuredInstitutionIds || []).map(id=>({id,active:true}));
+  const featuredInstitutions = placements.filter(p=>p.active).flatMap(p=>{
+    const venue=rows.find(i=>i.id===p.id);
+    if (!isPremiumInstitution(venue)) return [];
+    return [{...venue,...(p.displayName?.trim()?{name:p.displayName.trim()}:{}),
+      ...(p.image?{image:p.image}:{}),...(p.description?{description:p.description}:{})}];
+  });
+  return {...c, institutions:rows, featuredInstitutions};
 }
 export function institutionPageFromCatalog(catalog, citySlug, slug) {
   const city = catalog.cities.find(c => c.slug === citySlug); const inst = catalog.institutions.find(i => i.citySlug === citySlug && i.slug === slug);

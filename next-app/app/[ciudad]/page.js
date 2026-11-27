@@ -1,4 +1,5 @@
 import CityPageClient from "./CityPageClient";
+import {CityTrades} from "../oficios/TradeCards";
 import { getCityEntryCatalog } from "../../lib/public-catalog/city-entry.mjs";
 import { getPublishedEditorialEntries,getCitiesCatalog, getCityPageCatalog, editorialMetadata, resolveEditorialMissing } from "../../lib/admin/published-editorial";
 import "./ciudad.css";
@@ -30,5 +31,5 @@ export default async function CityPage({ params }) {
 
   if (!city) await resolveEditorialMissing(`/${ciudad}`);
 
-  return <CityPageClient city={city} />;
+  return <CityPageClient city={city}><CityTrades city={city}/></CityPageClient>;
 }

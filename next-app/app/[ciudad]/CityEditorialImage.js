@@ -15,6 +15,7 @@ export default function CityEditorialImage({ src, fallbackSrc, illustrativeLabel
 
   return <><PublicImage
     {...props}
+    alt={illustrativeLabel && (resolvedSrc===fallbackSrc || /unsplash|\/assets\/catalog\//i.test(resolvedSrc||"")) ? "Imagen educativa ilustrativa; no corresponde a la fachada de la sede" : props.alt}
     src={resolvedSrc}
     onError={() => {
       if (resolvedSrc !== fallbackSrc) setFailedSrc(requestedSrc);

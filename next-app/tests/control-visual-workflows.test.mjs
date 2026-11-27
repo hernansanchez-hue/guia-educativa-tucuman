@@ -43,11 +43,15 @@ test('Crear un slide que nunca estuvo en el carrusel, usar imagen subida, vista 
 });
 test('El nombre visible de la destacada se limita a esa tarjeta; no cambia la identidad ni la condición comercial',()=>{
  const base=fixture(),p={placements:[{id:'v',active:true,displayName:'Nombre en la tarjeta',description:'Presentación editorial'}]};
+ const venue=base.find(row=>row.payload._kind==='institution');
+ const ineligible=project(base,[{key:'ciudad-a',published:p}]);
+ assert.equal(cityPageFromCatalog(editorialCatalog(ineligible,{includeLegacy:false}),'ciudad-a').featuredInstitutions.length,0);
+ venue.payload.data.plan='Premium';
  const patch=validatePatch(base[0],p,base),rows=project(base,[{key:'ciudad-a',published:patch}]);
  const page=cityPageFromCatalog(editorialCatalog(rows,{includeLegacy:false}),'ciudad-a');
  assert.equal(page.featuredInstitutions[0].name,'Nombre en la tarjeta');
  assert.equal(page.institutions[0].name,'Nombre oficial de ensayo');
- assert.equal(page.featuredInstitutions[0].id,'v');assert.equal(page.institutions[0].plan,'Básico');
+ assert.equal(page.featuredInstitutions[0].id,'v');assert.equal(page.institutions[0].plan,'Premium');
  assert.throws(()=>validatePatch(base[1],p,base));assert.deepEqual(base[0].payload.data.featuredInstitutionIds,[]);
 });
 test('La vista privada representa la página completa aunque no tenga ficha destacada publicada',()=>{

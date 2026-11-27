@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {allowsCareerInquiry} from '../lib/catalog/profile-presentation.mjs';
+import {allowsCareerInquiry,allowsVenueInquiry} from '../lib/catalog/profile-presentation.mjs';
 import {transformSync} from 'esbuild';
 import * as jsxRuntime from 'react/jsx-runtime';
 import {legalConfig,getMissingPrivacyConfig} from '../lib/legal-config.js';
@@ -26,10 +26,10 @@ test('consent requires a literal boolean and the exact current privacy version',
 });
 
 const compiled=transformSync(readFileSync(new URL('../app/components/approved/InquiryForm.js',import.meta.url),'utf8'),{loader:'jsx',format:'cjs',jsx:'automatic'}).code;
-function formHarness({fail=false,contactFeatured=true,plan='Premium',featured=true,valid=true}={}) {
+function formHarness({fail=false,contactFeatured=true,plan='Premium',featured=true,valid=true,general=false}={}) {
   const states=[],sent=[];
   const modules={
-    '../../../lib/catalog/profile-presentation.mjs':{allowsCareerInquiry},
+    '../../../lib/catalog/profile-presentation.mjs':{allowsCareerInquiry,allowsVenueInquiry},
     react:{useState:value=>[value,next=>states.push(next)],useRef:value=>({current:value})},
     'react/jsx-runtime':jsxRuntime,
     'next/link':{default:'a',__esModule:true},
@@ -41,7 +41,7 @@ function formHarness({fail=false,contactFeatured=true,plan='Premium',featured=tr
   new Function('require','module','exports','FormData',compiled)(name=>{
     assert.ok(Object.hasOwn(modules,name),'Unexpected dependency '+name);return modules[name];
   },compiledModule,compiledModule.exports,class {constructor(form){return form.fields;}});
-  const tree=compiledModule.exports.default({institution:{id:'example-venue',name:'Institución elegida',plan,contactFeatured,careers:[{id:'academic',offeringId:'academic-offer',featured}]},career:{id:'academic',name:'Carrera'},offering:{id:'academic-offer'}});
+  const tree=compiledModule.exports.default({scope:general?'institution':'career',institution:{id:'example-venue',name:'Institución elegida',plan,contactFeatured,careers:[{id:'academic',offeringId:'academic-offer',featured}]},career:{id:'academic',name:'Carrera'},offering:{id:'academic-offer'}});
   const fields=new Map(Object.entries({name:'Persona de prueba',phone:'3811234567',email:'test@example.invalid',query:'Consulta de prueba',consent:'on'}));
   let resets=0;
   return {tree,states,sent,resets:()=>resets,run:()=>tree.props.onSubmit({preventDefault(){},currentTarget:{fields,reportValidity:()=>valid,reset:()=>resets++}})};
@@ -56,6 +56,16 @@ test('educational consent identifies the recipient only for eligible cards',()=>
     assert.match(visibleText(tree),/enviar mis datos a Institución elegida mediante GET Instituciones/);
     assert.match(visibleText(tree),/Política de Privacidad/);
   }
+});
+test('institution-level inquiries preserve consent and submit without a fabricated offering',async()=>{
+  for(const plan of ['Profesional','Básico','']) assert.equal(formHarness({general:true,plan}).tree,null);
+  assert.equal(formHarness({general:true,contactFeatured:false}).tree,null);
+  const form=formHarness({general:true,featured:false});
+  assert.match(visibleText(form.tree),/enviar mis datos a Institución elegida mediante GET Instituciones/);
+  await form.run();
+  assert.equal(form.sent[0].institutionId,'example-venue');
+  assert.equal('offeringId' in form.sent[0],false);
+  assert.equal(form.sent[0].privacyConsent,true);
 });
 test('failed academic delivery keeps the form, does not persist PII or claim success',async()=>{
   const form=formHarness({fail:true});await form.run();

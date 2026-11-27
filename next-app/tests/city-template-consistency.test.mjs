@@ -37,7 +37,8 @@ test('A: all 27 localities resolve the same dynamic city template without named-
  assert.equal(cities.length,27);
  const route=await readFile(new URL('../app/[ciudad]/page.js',import.meta.url),'utf8');
  const client=await readFile(new URL('../app/[ciudad]/CityPageClient.js',import.meta.url),'utf8');
- assert.ok(route.includes('<CityPageClient city={city} />'));
+ assert.ok(route.includes('<CityPageClient city={city}><CityTrades city={city}/></CityPageClient>'));
+ assert.match(client,/<CityInstitutionSections[\s\S]+?\{children\}\s*<\/main>/);
  for(const marker of ['<header className="header"','<CityFeaturedCareers','<CityInstitutionSections','<PublicFooter'])assert.ok(client.includes(marker));
  assert.ok(!/city\.slug\s*===\s*["'](?:concepcion|monteros|aguilares)/.test(client));
  for(const city of cities)assert.ok(city.slug&&city.institutions.length>0);
@@ -64,6 +65,24 @@ test('E: editorial fallback never fills Premium slots with normal PDF institutio
  assert.equal(resolveCityBanner(city).kind,'editorial');assert.equal(resolveCitySlides(city).length,0);
  assert.ok(!html.includes('id="featuredGrid"'));assert.ok(!html.includes('class="school-card"'));
 });
+test('27 city templates: exactly two selected cards; no empty section; full territorial directories',()=>{
+ const seen=new Set();
+ for(const city of cities){
+  const expected=city.slug==='concepcion'?['universidad-siglo-21-concepcion','instituto-santa-barbara-concepcion']:[];
+  assert.deepEqual(city.featuredInstitutions.map(i=>i.id),expected,city.slug);
+  const html=sections(city),directory=html.split('id="directoryGrid"')[1].split('</section>')[0];
+  assert.equal(html.includes('aria-labelledby="featuredInstitutionsTitle"'),expected.length>0,city.slug);
+  assert.equal(html.includes('id="featuredInstitutionsTitle"'),expected.length>0,city.slug);
+  assert.equal(html.includes('id="featuredGrid"'),expected.length>0,city.slug);
+  assert.equal((html.match(/id="instituciones"/g)||[]).length,1,city.slug);
+  assert.equal((directory.match(/class="directory-card"/g)||[]).length,city.institutions.length,city.slug);
+  for(const i of city.institutions){
+   assert.ok(directory.includes('href="/'+city.slug+'/'+i.slug+'"'),i.id);
+   assert.ok(!seen.has(i.id),i.id);seen.add(i.id);
+  }
+ }
+ assert.equal(cities.length,27);assert.equal(seen.size,125);
+});
 test('F/G: all city institutions remain present, with no general career grid',()=>{
  for(const city of cities){const html=sections(city);assert.ok(html.includes('id="allInstitutionsTitle"'));assert.ok(!html.includes('city-all-careers'));assert.ok(!html.includes('cityAllCareersTitle'));for(const institution of city.institutions)assert.ok(html.includes(`Ver institución ${institution.name.replaceAll('&','&amp;').replaceAll('"','&quot;')}`));}
 });
@@ -79,7 +98,8 @@ test('featured lists are compact and never hide or duplicate institutions beyond
   const city={...original,institutions,featuredInstitutions:institutions};
   const html=sections(city);
   assert.equal((html.match(/class="school-card"/g)||[]).length,Math.min(count,6));
-  for(const institution of institutions)assert.equal(html.split('Ver institución '+institution.name).length-1,1);
+  const directory=html.split('id="directoryGrid"')[1];
+  for(const institution of institutions)assert.equal(directory.split('Ver institución '+institution.name+' ·').length-1,1);
   assert.equal(html.includes('Ver más instituciones destacadas'),count>6);
  }
 });

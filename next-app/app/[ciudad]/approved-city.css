@@ -25,7 +25,7 @@
 .get-city-approved .city{display:flex;align-items:center;gap:7px;background:none;font-size:12px}
 .get-city-approved .city svg{width:15px;height:15px}
 .get-city-approved .city span{margin-left:12px;color:#888}
-.get-city-approved .courses{background:var(--navy);color:white;padding:14px 17px;border-radius:9px;font-size:12px}
+.get-city-approved .courses{background:var(--gold);color:var(--navy);padding:14px 17px;border-radius:9px;font-size:12px}
 .get-city-approved .courses span{margin-left:16px}
 .get-city-approved .intro{text-align:center;padding:62px 0 40px}
 .get-city-approved .eyebrow{font-size:10px;letter-spacing:1.8px;font-weight:700;display:block}
@@ -98,7 +98,9 @@
 .get-city-approved .section-top>a{font-size:11px;white-space:nowrap;padding-bottom:4px}
 .get-city-approved .section-top>a span{margin-left:14px}
 .get-city-approved .featured-grid{display:grid;grid-template-columns:1fr 1fr;gap:25px}
-.get-city-approved .school-card{background:white;border:1px solid #e5e8ed;border-radius:15px;overflow:hidden;box-shadow:0 5px 20px #17263d03;transition:transform .2s,box-shadow .2s}
+.get-city-approved .school-card:focus-within{outline:3px solid var(--brand,currentColor);outline-offset:3px}
+.get-city-approved .school-bottom a::after{content:"";position:absolute;inset:0;z-index:1}
+.get-city-approved .school-card{position:relative;background:white;border:1px solid #e5e8ed;border-radius:15px;overflow:hidden;box-shadow:0 5px 20px #17263d03;transition:transform .2s,box-shadow .2s}
 .get-city-approved .school-card:hover{transform:translateY(-3px);box-shadow:0 10px 25px #17263d0a}
 .get-city-approved .school-photo{height:218px;position:relative;overflow:hidden}
 .get-city-approved .school-photo img{width:100%;height:100%;object-fit:cover}
@@ -428,7 +430,7 @@
 .get-city-approved .hero,.get-city-approved .partner{background:#12233f}
 .get-city-approved .header nav .active:after,.get-city-approved .tiny-line{background:#c59b36}
 .get-city-approved h1 em{color:#b48a28}
-.get-city-approved .search button,.get-city-approved .courses{background:#12233f;color:white}
+.get-city-approved .search button{background:#12233f;color:white}
 .get-city-approved .gold-button{background:#e5bf62;color:#17263d}
 .get-city-approved .gold{color:#d4b25b}
 .get-city-approved .gold-dot{color:#b98d2c}

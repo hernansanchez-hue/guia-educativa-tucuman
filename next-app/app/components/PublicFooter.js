@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from "next/navigation";
 import {usePublicEditorial} from "./PublicEditorialContext";
+import WhatsAppIcon from './WhatsAppIcon';
 import PublicImage from './PublicImage';
 import AnalyticsPreferencesButton from './AnalyticsPreferencesButton';
 import {publicFooterLinks} from '../../lib/public-catalog/footer-links.mjs';
@@ -52,10 +53,7 @@ export default function PublicFooter({onGoHome} = {}) {
               <span data-edit-id="root.data.address">{content.address}</span>
             </a>
             <a className="footer-contact-link" href={content.whatsappHref} target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.7Z" />
-                <path d="M8.2 8.1c.3 3.8 2.1 5.7 5.7 7 .7.2 1.4-.6 1.7-1.2l-2.2-1-1 1c-1.3-.6-2.4-1.7-3-3l1-1-1.1-2.2c-.7 0-1.6.1-2.1.4Z" />
-              </svg>
+              <WhatsAppIcon/>
               <span>{content.phone}</span>
             </a>
           </div>

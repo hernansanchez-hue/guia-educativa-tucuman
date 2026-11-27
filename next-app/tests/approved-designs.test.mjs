@@ -39,6 +39,11 @@ test('el alta y baja de una tarjeta habilita sólo la sede exacta y respeta la o
  assert.equal(isPublishedContactVenue(catalog,page.institution),false);
  assert.equal(JSON.stringify(page),prior);
 });
+test('el WhatsApp de una sede Profesional seleccionada no concede formulario ni destacado Premium',()=>{
+ const catalog=editorialCatalog(getVersionedPublicCatalogEntries(),{includeLegacy:false});
+ const venue=withPublishedContact(catalog,institutionPageFromCatalog(catalog,'monteros','instituto-del-sur')).institution;
+ assert.equal(venue.plan,'Profesional');assert.equal(venue.directWhatsApp,true);assert.equal(venue.contactFeatured,false);
+});
 test('page adapter preserves all 200 territorial offerings without mutating shared catalog',()=>{
  const catalog=editorialCatalog(getVersionedPublicCatalogEntries(),{includeLegacy:false});
  const before=JSON.stringify(catalog);let count=0;
@@ -67,10 +72,10 @@ test('Siglo 21 Concepcion explicitly features only Abogacia and links its real p
 
 test('academic inquiry entitlement is per territorial card, not per brand, master or paid profile',()=>{
  const careers=Array.from({length:7},(_,i)=>({id:'master',offeringId:'offer-'+i,featured:true}));
- const venue={plan:'Básico',contactFeatured:true,careers,featuredCareerIds:careers.slice(1).map(c=>c.offeringId)};
+ const venue={plan:'Premium',contactFeatured:true,careers,featuredCareerIds:careers.slice(1).map(c=>c.offeringId)};
  assert.equal(allowsCareerInquiry(venue,'offer-1'),true);
  for(const id of [undefined,'','master','offer-0','offer-6','other-campus']) assert.equal(allowsCareerInquiry(venue,id),false);
- for(const plan of ['Profesional','Básico','Normal',undefined]) assert.equal(allowsCareerInquiry({...venue,plan,contactFeatured:false},'offer-1'),false);
+ for(const plan of ['Profesional','Básico','Normal',undefined]) assert.equal(allowsCareerInquiry({...venue,plan,contactFeatured:true},'offer-1'),false);
  for(const patch of [{visible:false},{formEnabled:false},{featuredCareerIds:[]}]) assert.equal(allowsCareerInquiry({...venue,...patch},'offer-1'),false);
  assert.equal(allowsCareerInquiry({...venue,careers:careers.map(c=>({...c,formEnabled:false}))},'offer-1'),false);
 });

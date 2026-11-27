@@ -11,9 +11,9 @@ import NetworkBackground from "../components/NetworkBackground";
 import {DesignIcon as Icon,DesignDialog,moveTo} from "../components/ApprovedHomeUI";
 import {cityDiscoveryEntries,searchCityEntries,normalizeSearch,institutionMatchesResults} from "../../lib/public-catalog/home-discovery.mjs";
 
-export default function CityPageClient({city}) {return <CityHome key={city.slug} city={city}/>;}
+export default function CityPageClient({city,children}) {return <CityHome key={city.slug} city={city}>{children}</CityHome>;}
 
-function CityHome({city}){
+function CityHome({city,children}){
  const router=useRouter();
  const [query,setQuery]=useState(""),[searched,setSearched]=useState(false),[panel,setPanel]=useState(null),[cityQuery,setCityQuery]=useState(""),[careerQuery,setCareerQuery]=useState("");
  const entries=useMemo(()=>cityDiscoveryEntries(city),[city]);
@@ -28,7 +28,7 @@ function CityHome({city}){
  return <div className="get-city-approved" id="city-home-top">
   <NetworkBackground className="network"/>
   <header className="header"><Link className="brand" href="/" aria-label="GET Inicio"><Image src="/assets/approved-home/logo.png" alt="GET Guía Educativa Tucumán" width={132} height={48} priority/></Link>
-   <nav aria-label="Navegación principal"><Link href="/" className="active">Inicio</Link><a href="#instituciones" onClick={jump("instituciones")}>Instituciones</a><button onClick={openCareers}>Carreras</button></nav>
+   <nav aria-label="Navegación principal"><Link href="/" className="active">Inicio</Link><a href="#instituciones" onClick={jump("instituciones")}>Instituciones</a><button onClick={openCareers}>Carreras</button><Link href="/oficios">Oficios</Link></nav>
    <div className="header-right"><button className="city" aria-haspopup="dialog" onClick={()=>{setCityQuery("");setPanel("cities");}}><Icon name="pin"/>{city.name}<span><Icon name="chevron"/></span></button><Link className="courses" href="/cursos-docentes">Cursos Docentes <span><Icon/></span></Link></div>
   </header>
   <main id="inicio">
@@ -39,6 +39,7 @@ function CityHome({city}){
    </section>
    <CityFeaturedCareers city={city} dialogOpen={panel!==null} onOpenCareer={route=>router.push(route)} onOpenInstitution={route=>router.push(route)}/>
    <CityInstitutionSections city={city} institutions={filteredInstitutions} searching={searched&&!!query.trim()} onHelp={()=>setPanel("help")}/>
+   {children}
   </main>
   <PublicFooter onGoHome={()=>moveTo("city-home-top")}/>
   <DesignDialog open={panel!==null} onClose={()=>setPanel(null)} title={panel==="cities"?"Elegí tu ciudad":panel==="careers"?"Carreras en "+city.name:"Te ayudamos a encontrar opciones"} id="city-panel">

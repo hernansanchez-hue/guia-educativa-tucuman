@@ -55,7 +55,7 @@ function fixture() {
         cityId: id === "c" ? "city-b" : "city-a",
         citySlug: id === "c" ? "city-b" : "city-a",
         brandId: "marca",
-        plan: id === "b" ? "Premium" : "Básico",
+        plan: id !== "c" ? "Premium" : "Básico",
       }),
     ),
   ];
@@ -108,12 +108,12 @@ test("modelo real: contrato mínimo, orden ASCII, digest canónico y sin PII/IDs
   assert.notEqual(build(fixture(), { revision: "5" }).digest, snapshot.digest);
 });
 
-test("catálogo real versionado: 125 sedes, seis tarjetas y ninguna QA del CRM", () => {
+test("catálogo real versionado: 125 sedes y solo las dos tarjetas Premium de Concepción", () => {
   const snapshot = build(getVersionedPublicCatalogEntries(), {
     catalogVersion: PUBLIC_CATALOG_VERSION,
   });
   assert.equal(snapshot.rows.length, 125);
-  assert.equal(featured(snapshot).length, 6);
+  assert.deepEqual(featured(snapshot), ["instituto-santa-barbara-concepcion","universidad-siglo-21-concepcion"]);
   assert.equal(
     snapshot.rows.some((row) => row.publicInstitutionId.startsWith("qa-")),
     false,
@@ -128,11 +128,11 @@ test("catálogo real versionado: 125 sedes, seis tarjetas y ninguna QA del CRM",
     snapshot.rows.find(
       (row) => row.publicInstitutionId === "instituto-del-sur-monteros",
     ).featured,
-    true,
+    false,
   );
 });
 
-test("publicar alta/baja de tarjeta modifica el snapshot; no consulta plan comercial", () => {
+test("publicar alta/baja de tarjeta modifica el snapshot en sedes Premium", () => {
   const rows = [
     publication("city/city-a", {
       placements: [
@@ -144,6 +144,16 @@ test("publicar alta/baja de tarjeta modifica el snapshot; no consulta plan comer
   assert.deepEqual(featured(build(project(fixture(), rows))), ["sede-b"]);
   rows[0].published.placements = [];
   assert.deepEqual(featured(build(project(fixture(), rows))), []);
+});
+
+test("ninguna selección editorial concede destacado a un plan no elegible", () => {
+  for (const plan of ["Profesional","Básico","Normal",undefined]) {
+    const entries=fixture();
+    const data=entries.find(e=>e.key==="institution/sede-a").payload.data;
+    Object.assign(data,{plan,featured:true,premium:true});
+    assert.deepEqual(featured(build(entries)),[]);
+    assert.deepEqual(featured(build(project(entries,[publication("city/city-a",{placements:[{id:"sede-a",active:true}]})]))),[]);
+  }
 });
 
 test("guardado de borrador no altera la clasificación publicada", () => {
